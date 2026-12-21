@@ -70,7 +70,7 @@ function data(){
     if(f.length < 14) return null;
     const code = f[0].replace(/^([A-Z]{2})(\d{4})(\d{4})([A-Z]{2})$/, '$1 $2 $3 $4');
     const o = {code, name: f[1], item: f[2], shop: f[3], addr: f[4], drv: f[5], veh: f[6], S: parseInt(f[7], 36) * 1000, E: parseInt(f[8], 36) * 1000,
-      from: [+f[10], +f[9]], to: [+f[12], +f[11]], before: +f[13] || 0, depot: f[14] || 'Woerden', id: f[15] || ''};
+      from: [+f[10], +f[9]], to: [+f[12], +f[11]], before: +f[13] || 0, depot: f[14] || 'Woerden', id: f[15] || '', review: f[16] === '1'};
     return o.E > o.S && isFinite(o.from[0]) && isFinite(o.to[0]) ? o : null;
   }catch(e){ return null; }
 }
@@ -146,6 +146,7 @@ function build(){
   });
   try { const r = JSON.parse(localStorage.getItem('odt-rate-' + D.code)); if(r) showRated(r); } catch(e) {}
   $('demo')?.addEventListener('click', () => { demoDone = true; tick(); scrollTo(0, 0); });
+  if(D.review){ demoDone = true; setTimeout(() => $('rateCard')?.scrollIntoView({behavior: 'smooth', block: 'center'}), 400); }
   $('opt').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if(b) choose(b.dataset.o); });
   if(window.L){
     map = L.map('map', {zoomControl: false, attributionControl: true, dragging: true, scrollWheelZoom: false}).setView(D.to, 13);
