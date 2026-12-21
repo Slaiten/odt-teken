@@ -39,6 +39,10 @@ dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}dt{font-siz
 .tl b{display:block;font-weight:600}.tl small{color:#77777d}
 .opt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opt button{height:48px;border-radius:12px;border:1.5px solid #d6d6d9;background:#fff;font:inherit;font-weight:600;font-size:14px;color:#141416;cursor:pointer}.opt button.on{border-color:#0a0a0b;background:#0a0a0b;color:#fff}
 #optMsg{font-size:13.5px;color:#0f6a39;margin-top:8px;min-height:1em}
+.rate{display:flex;gap:8px;margin-bottom:12px}.rate button{flex:1;height:52px;border-radius:12px;border:1.5px solid #e0e0e2;background:#fff;font-size:26px;color:#d4d4d8;cursor:pointer}.rate button.on{color:#f5b301;border-color:#f5c542;background:#fff8e1}
+textarea{width:100%;min-height:80px;border:1.5px solid #d6d6d9;border-radius:12px;padding:12px;font:inherit;font-size:16px;resize:vertical;margin-bottom:10px}
+.go{width:100%;height:52px;border-radius:12px;border:0;background:#0a0a0b;color:#fff;font:inherit;font-weight:600;font-size:16px;cursor:pointer}.go:disabled{opacity:.35}
+.stars-big{font-size:34px;color:#f5b301;margin:0 0 6px;letter-spacing:4px}.stars-big span{color:#dcdcdf}
 .ft{background:#0a0a0b;color:#cfcfd3;text-align:center;padding:22px 18px 28px}.ft .logo{color:#fff;margin-bottom:10px}.ft p{font-size:12px;margin:4px 0}.ft .demo{opacity:.6}
 .truck{width:44px;height:44px;border-radius:50%;background:#0a0a0b;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);display:grid;place-items:center}
 .home{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#18a058;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3);display:grid;place-items:center}.home svg{transform:rotate(45deg)}
@@ -47,12 +51,14 @@ dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}dt{font-siz
 </style></head><body>
 <header class="bar"><div class="logo"><b>O.D.T<sup style="font-size:.45em;vertical-align:super;margin-left:1px">®</sup></b><i></i><small>OPERATIONAL DATA TECHNOLOGY</small></div><span>Track &amp; trace</span></header>
 <main id="app"></main>
-<footer class="ft"><div class="logo"><b>O.D.T<sup style="font-size:.45em;vertical-align:super;margin-left:1px">®</sup></b><i></i><small>OPERATIONAL DATA TECHNOLOGY</small></div><p>O.D.T · Operational Data Technology · Logistics, fully in control.</p><p class="demo">Demo-omgeving · fictieve zending, chauffeur en route</p></footer>
+<footer class="ft"><div class="logo"><b>O.D.T<sup style="font-size:.45em;vertical-align:super;margin-left:1px">®</sup></b><i></i><small>OPERATIONAL DATA TECHNOLOGY</small></div><p>O.D.T · Operational Data Technology · Logistics, fully in control.</p><p class="demo">Demo-omgeving · fictieve zending, chauffeur en route</p><p><button id="demo" type="button" style="background:none;border:1px solid #3a3a40;color:#cfcfd3;border-radius:999px;padding:8px 14px;font:inherit;font-size:12.5px;margin-top:8px;cursor:pointer">Demo: toon na bezorging</button></p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const W3KEY = '9102e364-dcff-40e7-8238-f1a59fd0d35e';
+const hexEnc = t => Array.from(new TextEncoder().encode(t)).map(b => b.toString(16).padStart(2, '0')).join('');
 const hm = d => d.toLocaleTimeString('nl-NL', {hour: '2-digit', minute: '2-digit'});
 
 function data(){
@@ -64,7 +70,7 @@ function data(){
     if(f.length < 14) return null;
     const code = f[0].replace(/^([A-Z]{2})(\d{4})(\d{4})([A-Z]{2})$/, '$1 $2 $3 $4');
     const o = {code, name: f[1], item: f[2], shop: f[3], addr: f[4], drv: f[5], veh: f[6], S: parseInt(f[7], 36) * 1000, E: parseInt(f[8], 36) * 1000,
-      from: [+f[10], +f[9]], to: [+f[12], +f[11]], before: +f[13] || 0, depot: f[14] || 'Woerden'};
+      from: [+f[10], +f[9]], to: [+f[12], +f[11]], before: +f[13] || 0, depot: f[14] || 'Woerden', id: f[15] || ''};
     return o.E > o.S && isFinite(o.from[0]) && isFinite(o.to[0]) ? o : null;
   }catch(e){ return null; }
 }
@@ -120,10 +126,26 @@ function build(){
       <div><dt>Zendingnummer</dt><dd>${esc(D.code)}</dd></div><div><dt>Afzender</dt><dd>${esc(D.shop)}</dd></div>
       <div><dt>Inhoud</dt><dd>${esc(D.item)}</dd></div><div><dt>Bezorgadres</dt><dd>${esc(D.addr)}</dd></div></dl></section>
     <section class="card"><h2>Verloop</h2><ol class="tl" id="tl"></ol></section>
-    <section class="card"><h2>Niet thuis?</h2>
+    <section class="card" id="rateCard" hidden><h2>Hoe was je bezorging?</h2>
+      <p class="sub" style="margin:-6px 0 12px">Geef ${esc(D.drv)} een beoordeling. Dat helpt ons en je bezorger.</p>
+      <div class="rate" id="rate">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-s="${n}" aria-label="${n} ster${n > 1 ? 'ren' : ''}">★</button>`).join('')}</div>
+      <textarea id="rateTxt" maxlength="300" placeholder="Wil je nog iets kwijt? (optioneel)"></textarea>
+      <button type="button" class="go" id="rateGo" disabled>Verstuur beoordeling</button><div id="rateMsg"></div></section>
+    <section class="card" id="optCard"><h2>Niet thuis?</h2>
       <div class="opt" id="opt"><button type="button" data-o="buren">Bezorg bij de buren</button><button type="button" data-o="deur">Leg bij de deur</button></div>
       <div id="optMsg"></div></section>`;
   try { const o = localStorage.getItem('odt-opt-' + D.code); if(o) choose(o, true); } catch(e) {}
+  let rs = 0;
+  const paint = n => document.querySelectorAll('#rate button').forEach(b => b.classList.toggle('on', +b.dataset.s <= n));
+  $('rate').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if(!b) return; rs = +b.dataset.s; paint(rs); $('rateGo').disabled = false; });
+  $('rateGo').addEventListener('click', async () => {
+    const b = $('rateGo'); b.disabled = true; b.textContent = 'Versturen…'; const ts = Date.now(), c = $('rateTxt').value.trim().slice(0, 300);
+    const ok = await send(`Beoordeling ${D.code} · ODIN`, {Zendingnummer: D.code, Klant: D.name, Bezorger: D.drv, Beoordeling: `${rs} van 5 sterren`, Opmerking: c || '—', Code: `ODIN-RATE:o=${D.id};s=${rs};c=${hexEnc(c)};t=${ts}`});
+    if(ok){ try { localStorage.setItem('odt-rate-' + D.code, JSON.stringify({s: rs, c})); } catch(e) {} showRated({s: rs, c}); }
+    else { b.disabled = false; b.textContent = 'Verstuur beoordeling'; $('rateMsg').innerHTML = '<p style="color:#b3261e;font-size:13.5px">Versturen lukt nu niet. Probeer het zo nog eens.</p>'; }
+  });
+  try { const r = JSON.parse(localStorage.getItem('odt-rate-' + D.code)); if(r) showRated(r); } catch(e) {}
+  $('demo')?.addEventListener('click', () => { demoDone = true; tick(); scrollTo(0, 0); });
   $('opt').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if(b) choose(b.dataset.o); });
   if(window.L){
     map = L.map('map', {zoomControl: false, attributionControl: true, dragging: true, scrollWheelZoom: false}).setView(D.to, 13);
@@ -138,16 +160,36 @@ function build(){
   clearInterval(timer); timer = setInterval(tick, 1000); tick();
 }
 
+async function send(subject, fields){
+  try{
+    const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({access_key: W3KEY, subject, from_name: 'O.D.T Track & trace', botcheck: '', ...fields})});
+    const j = await r.json().catch(() => ({}));
+    return r.ok && j.success !== false;
+  }catch(e){ return false; }
+}
+function showRated(r){
+  $('rateCard').innerHTML = `<h2>Bedankt voor je beoordeling!</h2><p class="stars-big">${'★'.repeat(r.s)}<span>${'★'.repeat(5 - r.s)}</span></p><p class="sub" style="margin:0">${r.c ? '"' + esc(r.c) + '"' : 'Je beoordeling is doorgegeven aan O.D.T.'}</p>`;
+}
+let demoDone = false;
 function choose(o, quiet){
   document.querySelectorAll('#opt button').forEach(b => b.classList.toggle('on', b.dataset.o === o));
-  $('optMsg').textContent = o === 'buren' ? 'Genoteerd: als je niet thuis bent, bezorgt je bezorger bij de buren.' : 'Genoteerd: als je niet thuis bent, legt je bezorger het pakket bij de deur.';
-  if(!quiet) try { localStorage.setItem('odt-opt-' + D.code, o); } catch(e) {}
+  const txt = o === 'buren' ? 'bezorgt je bezorger bij de buren' : 'legt je bezorger het pakket bij de deur';
+  if(quiet){ $('optMsg').textContent = `Doorgegeven: als je niet thuis bent, ${txt}.`; return; }
+  $('optMsg').style.color = '#55555b'; $('optMsg').textContent = 'Bezig met doorgeven…';
+  const ts = Date.now();
+  send(`Bezorgvoorkeur ${D.code} · ODIN`, {Zendingnummer: D.code, Klant: D.name, Bezorgadres: D.addr, Voorkeur: o === 'buren' ? 'Bezorg bij de buren' : 'Leg bij de deur', Code: `ODIN-OPT:o=${D.id};v=${o};t=${ts}`}).then(ok => {
+    $('optMsg').style.color = ok ? '#0f6a39' : '#b3261e';
+    $('optMsg').textContent = ok ? `Doorgegeven aan ${D.drv}: als je niet thuis bent, ${txt}.` : 'Doorgeven lukt nu niet. Controleer je internet en tik nog een keer.';
+    if(ok) try { localStorage.setItem('odt-opt-' + D.code, o); } catch(e) {}
+  });
 }
 
 let lastFit = 0;
 function tick(){
   if(!D) return;
-  const now = Date.now(), f = frac(), left = Math.max(0, D.E - now), done = now > D.E + 6 * 60e3, here = !done && f >= 1;
+  const now = Date.now(), f = demoDone ? 1 : frac(), left = demoDone ? 0 : Math.max(0, D.E - now), done = demoDone || now > D.E + 6 * 60e3, here = !done && f >= 1;
+  $('rateCard').hidden = !done; $('optCard').hidden = done;
   const stage = done ? 4 : here ? 3 : 2;
   $('steps').innerHTML = ['Aangemeld', 'Gesorteerd', 'Onderweg', 'Bezorgd'].map((t, i) => `<li class="${i < stage || (stage === 4 && i === 3) ? 'ok' : i === stage ? 'cur' : ''}"><i>${i < stage || (stage === 4 && i === 3) ? '✓' : i + 1}</i><span>${t}</span></li>`).join('');
   const first = esc(D.name.split(' ')[0]);
