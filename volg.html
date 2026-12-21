@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Volg je zending · O.D.T</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{background:#f4f4f2;color:#141416;font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:light}
+.bar{background:#0a0a0b;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;position:sticky;top:0;z-index:1000}
+.bar>span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;border:1px solid #3a3a40;border-radius:999px;padding:5px 10px}
+.logo{display:inline-flex;flex-direction:column;line-height:1}.logo b{font-size:22px;font-weight:700;letter-spacing:.02em}.logo i{display:block;height:1.5px;background:currentColor;margin:4px 0}.logo small{font-size:7px;letter-spacing:.22em;opacity:.8}
+main{max-width:620px;margin:0 auto;padding:20px 16px 30px}
+h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:4px 0 6px}
+.sub{color:#55555b;margin:0 0 16px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0;margin:4px 0 20px}
+.steps li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#8a8a90;position:relative;text-align:center}
+.steps li:not(:first-child)::before{content:'';position:absolute;top:13px;right:50%;width:100%;height:2px;background:#dcdcdf}
+.steps li.ok::before,.steps li.cur::before{background:#0a0a0b}
+.steps i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:12.5px;background:#fff;border:2px solid #dcdcdf;position:relative;z-index:1}
+.steps .ok i{background:#0a0a0b;border-color:#0a0a0b;color:#fff}.steps .cur i{border-color:#0a0a0b;color:#0a0a0b}.steps .ok,.steps .cur{color:#141416;font-weight:600}
+.eta{background:#0a0a0b;color:#fff;border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:end;margin-bottom:12px}
+.eta small{display:block;font-size:12.5px;opacity:.7}.eta b{font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.eta .cd{text-align:right}.eta .cd b{font-size:34px;font-variant-numeric:tabular-nums}
+.eta .pb{grid-column:1/-1;height:6px;background:#2a2a2e;border-radius:3px;overflow:hidden;margin-top:8px}.eta .pb i{display:block;height:100%;background:#fff;border-radius:3px;transition:width 1s linear}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#0f6a39;background:#e7f6ee;border-radius:999px;padding:4px 10px;margin-bottom:10px}
+.live::before{content:'';width:8px;height:8px;border-radius:50%;background:#18a058;animation:p 1.4s infinite}@keyframes p{50%{opacity:.25}}
+#map{height:min(52vh,420px);border-radius:18px;overflow:hidden;border:1px solid #e4e4e2;background:#e8e8e4;margin-bottom:12px}
+.card{background:#fff;border:1px solid #e4e4e2;border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 12px}
+.drv{display:flex;gap:14px;align-items:center}.av{width:48px;height:48px;border-radius:50%;background:#0a0a0b;color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.drv b{display:block;font-size:16px}.drv small{color:#66666c}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.stat div{background:#f4f4f2;border-radius:12px;padding:10px 12px}.stat span{display:block;font-size:11.5px;color:#77777d}.stat b{font-size:16px;font-variant-numeric:tabular-nums}
+dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}dt{font-size:12px;color:#77777d}dd{margin:0;font-weight:600}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:grid;grid-template-columns:54px 18px 1fr;gap:10px;padding-bottom:14px;position:relative;color:#8a8a90}
+.tl li.done,.tl li.now{color:#141416}.tl time{font-size:13px;font-variant-numeric:tabular-nums;padding-top:1px}
+.tl .dot{width:12px;height:12px;border-radius:50%;border:2px solid #c9c9ce;background:#fff;margin-top:5px;position:relative;z-index:1}
+.tl li:not(:last-child)::after{content:'';position:absolute;left:70px;top:18px;bottom:0;width:2px;background:#e4e4e2}
+.tl .done .dot{background:#0a0a0b;border-color:#0a0a0b}.tl .now .dot{border-color:#18a058;background:#18a058;box-shadow:0 0 0 4px #d5f0e1}
+.tl b{display:block;font-weight:600}.tl small{color:#77777d}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opt button{height:48px;border-radius:12px;border:1.5px solid #d6d6d9;background:#fff;font:inherit;font-weight:600;font-size:14px;color:#141416;cursor:pointer}.opt button.on{border-color:#0a0a0b;background:#0a0a0b;color:#fff}
+#optMsg{font-size:13.5px;color:#0f6a39;margin-top:8px;min-height:1em}
+.ft{background:#0a0a0b;color:#cfcfd3;text-align:center;padding:22px 18px 28px}.ft .logo{color:#fff;margin-bottom:10px}.ft p{font-size:12px;margin:4px 0}.ft .demo{opacity:.6}
+.truck{width:44px;height:44px;border-radius:50%;background:#0a0a0b;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);display:grid;place-items:center}
+.home{width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#18a058;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3);display:grid;place-items:center}.home svg{transform:rotate(45deg)}
+.leaflet-container{font:inherit}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="bar"><div class="logo"><b>O.D.T</b><i></i><small>OPERATIONAL DATA TECHNOLOGY</small></div><span>Track &amp; trace</span></header>
+<main id="app"></main>
+<footer class="ft"><div class="logo"><b>O.D.T</b><i></i><small>OPERATIONAL DATA TECHNOLOGY</small></div><p>O.D.T · Operational Data Technology · Logistics, fully in control.</p><p class="demo">Demo-omgeving · fictieve zending, chauffeur en route</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const hm = d => d.toLocaleTimeString('nl-NL', {hour: '2-digit', minute: '2-digit'});
+
+function data(){
+  const h = decodeURIComponent(location.hash.slice(1)).trim();
+  if(h[0] !== 'z') return null;
+  try{
+    const bin = atob(h.slice(1).replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/]/g, ''));
+    const f = new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))).split('~');
+    if(f.length < 14) return null;
+    const code = f[0].replace(/^([A-Z]{2})(\d{4})(\d{4})([A-Z]{2})$/, '$1 $2 $3 $4');
+    const o = {code, name: f[1], item: f[2], shop: f[3], addr: f[4], drv: f[5], veh: f[6], S: parseInt(f[7], 36) * 1000, E: parseInt(f[8], 36) * 1000,
+      from: [+f[10], +f[9]], to: [+f[12], +f[11]], before: +f[13] || 0, depot: f[14] || 'Woerden'};
+    return o.E > o.S && isFinite(o.from[0]) && isFinite(o.to[0]) ? o : null;
+  }catch(e){ return null; }
+}
+
+let D = null, map = null, line = null, truckM = null, homeM = null, path = null, cum = null, timer = null, routeReal = false;
+
+function bend(a, b){ // a road-like path between two points when no route service answers
+  const pts = [], n = 40, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
+  const c = [mx - dy * 0.18, my + dx * 0.18];
+  for(let i = 0; i <= n; i++){ const t = i / n, u = 1 - t; pts.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]); }
+  return pts;
+}
+const km = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r, x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+function setPath(p){ path = p; cum = [0]; for(let i = 1; i < p.length; i++) cum.push(cum[i - 1] + km(p[i - 1], p[i])); }
+function at(f){
+  const L = cum[cum.length - 1] * Math.max(0, Math.min(1, f));
+  let i = 1; while(i < cum.length - 1 && cum[i] < L) i++;
+  const seg = cum[i] - cum[i - 1] || 1, t = (L - cum[i - 1]) / seg;
+  return [path[i - 1][0] + (path[i][0] - path[i - 1][0]) * t, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * t];
+}
+
+async function route(){
+  setPath(bend(D.from, D.to));
+  try{
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${D.from[1]},${D.from[0]};${D.to[1]},${D.to[0]}?overview=full&geometries=geojson`, {signal: ctl.signal});
+    const j = await r.json();
+    const c = j?.routes?.[0]?.geometry?.coordinates;
+    if(c && c.length > 1){ setPath(c.map(([lo, la]) => [la, lo])); routeReal = true; }
+  }catch(e){}
+  if(line){ line.setLatLngs(path); tick(); fit(); }
+}
+
+function fit(){ if(!map) return; const f = frac(); const p = at(f); map.fitBounds(L.latLngBounds([p, D.to]).pad(0.35), {maxZoom: 15, animate: false}); }
+const frac = () => (Date.now() - D.S) / (D.E - D.S);
+
+function build(){
+  D = data();
+  const el = $('app');
+  if(!D){ el.innerHTML = '<h1>Deze link is niet (meer) geldig.</h1><p class="sub">Open de link opnieuw vanuit de mail of het bericht van O.D.T.</p>'; return; }
+  const first = D.name.split(' ')[0], winA = new Date(D.E - 10 * 60e3), winB = new Date(D.E + 15 * 60e3);
+  el.innerHTML = `
+    <ol class="steps" id="steps"></ol>
+    <span class="live" id="live">Live</span>
+    <h1 id="h1"></h1>
+    <p class="sub" id="sub"></p>
+    <section class="eta"><div><small>Verwacht tussen</small><b>${hm(winA)} – ${hm(winB)}</b></div><div class="cd"><small id="cdL">Nog</small><b id="cd">–</b></div><div class="pb"><i id="pb"></i></div></section>
+    <div id="map" role="img" aria-label="Kaart met de positie van je bezorger"></div>
+    <section class="card"><h2>Je bezorger</h2>
+      <div class="drv"><span class="av">${esc(D.drv[0] || 'O')}</span><div><b>${esc(D.drv)}</b><small>${esc(D.veh)} · O.D.T</small></div></div>
+      <div class="stat"><div><span>Afstand</span><b id="sKm">–</b></div><div><span>Stops voor jou</span><b id="sSt">–</b></div><div><span>Aankomst</span><b id="sAr">–</b></div></div></section>
+    <section class="card"><h2>Zendingsgegevens</h2><dl>
+      <div><dt>Zendingnummer</dt><dd>${esc(D.code)}</dd></div><div><dt>Afzender</dt><dd>${esc(D.shop)}</dd></div>
+      <div><dt>Inhoud</dt><dd>${esc(D.item)}</dd></div><div><dt>Bezorgadres</dt><dd>${esc(D.addr)}</dd></div></dl></section>
+    <section class="card"><h2>Verloop</h2><ol class="tl" id="tl"></ol></section>
+    <section class="card"><h2>Niet thuis?</h2>
+      <div class="opt" id="opt"><button type="button" data-o="buren">Bezorg bij de buren</button><button type="button" data-o="deur">Leg bij de deur</button></div>
+      <div id="optMsg"></div></section>`;
+  try { const o = localStorage.getItem('odt-opt-' + D.code); if(o) choose(o, true); } catch(e) {}
+  $('opt').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if(b) choose(b.dataset.o); });
+  if(window.L){
+    map = L.map('map', {zoomControl: false, attributionControl: true, dragging: true, scrollWheelZoom: false}).setView(D.to, 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
+    L.control.zoom({position: 'bottomright'}).addTo(map);
+    setPath(bend(D.from, D.to));
+    line = L.polyline(path, {color: '#0a0a0b', weight: 5, opacity: .85}).addTo(map);
+    homeM = L.marker(D.to, {icon: L.divIcon({className: '', html: '<div class="home"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg></div>', iconSize: [38, 38], iconAnchor: [19, 38]})}).addTo(map);
+    truckM = L.marker(at(frac()), {icon: L.divIcon({className: '', html: '<div class="truck"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7zM6.5 19a2 2 0 110-4 2 2 0 010 4zm11 0a2 2 0 110-4 2 2 0 010 4z"/></svg></div>', iconSize: [44, 44], iconAnchor: [22, 22]}), zIndexOffset: 1000}).addTo(map);
+    fit(); route();
+  } else { $('map').innerHTML = '<p style="padding:16px;color:#66666c">De kaart kan nu niet laden. De tijden hieronder blijven live.</p>'; setPath(bend(D.from, D.to)); }
+  clearInterval(timer); timer = setInterval(tick, 1000); tick();
+}
+
+function choose(o, quiet){
+  document.querySelectorAll('#opt button').forEach(b => b.classList.toggle('on', b.dataset.o === o));
+  $('optMsg').textContent = o === 'buren' ? 'Genoteerd: als je niet thuis bent, bezorgt je bezorger bij de buren.' : 'Genoteerd: als je niet thuis bent, legt je bezorger het pakket bij de deur.';
+  if(!quiet) try { localStorage.setItem('odt-opt-' + D.code, o); } catch(e) {}
+}
+
+let lastFit = 0;
+function tick(){
+  if(!D) return;
+  const now = Date.now(), f = frac(), left = Math.max(0, D.E - now), done = now > D.E + 6 * 60e3, here = !done && f >= 1;
+  const stage = done ? 4 : here ? 3 : 2;
+  $('steps').innerHTML = ['Aangemeld', 'Gesorteerd', 'Onderweg', 'Bezorgd'].map((t, i) => `<li class="${i < stage || (stage === 4 && i === 3) ? 'ok' : i === stage ? 'cur' : ''}"><i>${i < stage || (stage === 4 && i === 3) ? '✓' : i + 1}</i><span>${t}</span></li>`).join('');
+  const first = esc(D.name.split(' ')[0]);
+  $('h1').innerHTML = done ? `Je pakket is bezorgd, ${first}` : here ? `Je bezorger is er bijna, ${first}` : `Je pakket is onderweg, ${first}`;
+  $('sub').textContent = done ? `Bezorgd om ${hm(new Date(D.E + 2 * 60e3))} op ${D.addr}.` : here ? `${D.drv} staat zo bij je voor de deur.` : `${D.drv} rijdt nu naar je toe. De kaart en de tijd lopen live mee.`;
+  $('live').hidden = done;
+  const m = Math.floor(left / 60e3), s = Math.floor(left / 1000) % 60;
+  $('cdL').textContent = done ? 'Status' : 'Nog';
+  $('cd').textContent = done ? 'Bezorgd' : here ? 'Nu' : m >= 60 ? `${Math.floor(m / 60)} u ${m % 60} min` : `${m}:${String(s).padStart(2, '0')}`;
+  $('pb').style.width = Math.max(4, Math.min(100, f * 100)) + '%';
+  const p = at(done ? 1 : f), rem = Math.max(0, cum[cum.length - 1] * (1 - Math.min(1, f)));
+  $('sKm').textContent = done || here ? '0 km' : rem < 1 ? `${Math.round(rem * 1000)} m` : `${rem.toFixed(1).replace('.', ',')} km`;
+  $('sSt').textContent = done || here ? '0' : String(Math.max(0, Math.ceil(D.before * (1 - f))));
+  $('sAr').textContent = hm(new Date(D.E));
+  if(truckM){ truckM.setLatLng(p); if(now - lastFit > 30000){ lastFit = now; if(!done) fit(); } }
+  const ev = [
+    [D.S - 4 * 3600e3, 'Zending aangemeld', `${D.shop} heeft je zending bij O.D.T aangemeld`],
+    [D.S - 2.5 * 3600e3, 'Gesorteerd', `In het O.D.T-depot ${D.depot}`],
+    [D.S - 40 * 60e3, 'Onderweg met je bezorger', `${D.drv} is vertrokken met je pakket`],
+    [D.E, done ? 'Bezorgd' : 'Verwachte bezorging', done ? D.addr : `Tussen ${hm(new Date(D.E - 10 * 60e3))} en ${hm(new Date(D.E + 15 * 60e3))}`]
+  ];
+  $('tl').innerHTML = ev.map(([t, a, b], i) => { const cls = i < 3 ? (i === 2 && !done ? 'now' : 'done') : done ? 'done' : ''; return `<li class="${cls}"><time>${hm(new Date(i === 3 && done ? D.E + 2 * 60e3 : t))}</time><span class="dot"></span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></li>`; }).join('');
+}
+
+addEventListener('hashchange', () => { if(map){ map.remove(); map = null; } build(); scrollTo(0, 0); });
+addEventListener('pageshow', e => { if(e.persisted) tick(); });
+build();
+}
+</script></body></html>
