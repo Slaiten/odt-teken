@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ontvangst bevestigen · O.D.T</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.msg{font-size:14px;margin-top:8px;text-align:center}.msg.ok{color:#0f6a39}.msg.err{color:#b3261e}
+.sigsvg{display:block;width:100%;height:auto}
+.tl-spin{display:inline-block;width:18px;height:18px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+body{background:#f4f4f2;color:#141416;color-scheme:light}
+body #v-volg{padding:0}
+.tl{min-height:100vh;display:flex;flex-direction:column;font-size:15px}
+.tl-bar{background:#0a0a0b;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;position:sticky;top:0;z-index:5}
+.tl-bar>span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;border:1px solid #3a3a40;border-radius:999px;padding:5px 10px}
+.tl-logo{display:inline-flex;flex-direction:column;line-height:1}.tl-logo b{font-size:22px;letter-spacing:.02em;font-weight:700}.tl-logo i{display:block;height:1.5px;background:currentColor;margin:4px 0 4px;width:100%}.tl-logo small{font-size:7px;letter-spacing:.22em;opacity:.8}
+.tl-main{max-width:560px;width:100%;margin:0 auto;padding:22px 18px 30px;flex:1}
+.tl-main h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 8px;color:#0a0a0b}
+.tl-sub{color:#55555b;margin:0 0 18px;line-height:1.45}
+.tl-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0;margin:0 0 22px;position:relative}
+.tl-steps li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:#8a8a90;position:relative}
+.tl-steps li:not(:first-child)::before{content:'';position:absolute;top:13px;right:50%;width:100%;height:2px;background:#dcdcdf;z-index:0}
+.tl-steps li.ok::before,.tl-steps li.cur::before{background:#0a0a0b}
+.tl-steps i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:12.5px;background:#fff;border:2px solid #dcdcdf;color:#8a8a90;position:relative;z-index:1}
+.tl-steps .ok i{background:#0a0a0b;border-color:#0a0a0b;color:#fff}.tl-steps .cur i{border-color:#0a0a0b;color:#0a0a0b}.tl-steps .ok,.tl-steps .cur{color:#141416;font-weight:600}
+.tl-card{background:#fff;border:1px solid #e4e4e2;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tl-ch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.tl-ch b{font-size:15px;letter-spacing:.04em}
+.tl-badge{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:#0a0a0b;color:#fff;border-radius:6px;padding:5px 9px}.tl-badge.ok{background:#127a43}
+.tl-card dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.tl-card dt{font-size:12px;color:#77777d;margin-bottom:2px}.tl-card dd{margin:0;font-weight:600;font-size:14.5px;color:#141416}
+.tl-form h2{display:flex;align-items:center;gap:10px;font-size:16px;margin:18px 0 10px;color:#0a0a0b}.tl-form h2:first-child{margin-top:0}
+.tl-form h2 i{width:24px;height:24px;border-radius:50%;background:#0a0a0b;color:#fff;display:grid;place-items:center;font-style:normal;font-size:12.5px}
+.tl-fld span{display:block;font-size:12.5px;color:#66666c;margin-bottom:6px}
+.tl-fld input{width:100%;height:50px;border:1.5px solid #d6d6d9;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:#141416}
+.tl-fld input:focus{outline:none;border-color:#0a0a0b}
+.tl-pad{border:1.5px dashed #b9b9bf;border-radius:14px;aspect-ratio:5/2.4}
+.tl-pad .padline{background:#c9c9ce}.tl-x{position:absolute;left:16px;bottom:24%;color:#9a9aa0;font-size:16px;pointer-events:none}
+.tl-pad .padhint{color:#9a9aa0;top:38%;bottom:auto;left:0;right:0;text-align:center}
+.tl-chk{display:flex;gap:12px;align-items:flex-start;margin:4px 0 16px;line-height:1.4;color:#2a2a2e}.tl-chk input{-webkit-appearance:checkbox;appearance:auto;width:24px!important;height:24px!important;flex:none;margin:0;padding:0;border:0;background:#fff!important;accent-color:#0a0a0b}
+.tl-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border-radius:12px;border:1.5px solid #0a0a0b;background:#fff;color:#0a0a0b;font:inherit;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;margin-bottom:10px}
+.tl-btn.pri{background:#0a0a0b;color:#fff}.tl-btn:disabled{opacity:.35;cursor:not-allowed}.tl-btn svg{width:20px;height:20px;color:#25d366}
+.tl-link{background:none;border:0;color:#3a3a40;text-decoration:underline;font:inherit;font-size:14px;padding:8px 0;cursor:pointer;display:block;margin:0 auto 6px}
+.tl-note{font-size:12.5px;color:#77777d;text-align:center;line-height:1.45;margin:10px 0 0}
+.tl-done{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}.tl-check{flex:none;width:46px;height:46px;border-radius:50%;background:#127a43;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700}
+.tl-ok{background:#e7f6ee;color:#0f6a39;border:1px solid #bfe5cf;border-radius:12px;padding:12px 14px;font-weight:600;margin-bottom:14px;text-align:center}
+.tl-send{margin-bottom:14px}.tl-send h2{font-size:16px;margin:0 0 10px}
+.tl-sig{border:1px solid #e4e4e2;border-radius:12px;overflow:hidden;margin-bottom:14px;position:relative}.tl-sig .sigsvg{display:block;width:100%;height:auto}.tl-sig span{position:absolute;left:14px;bottom:8px;font-size:11.5px;color:#8a8a90;border-top:1px solid #d6d6d9;padding-top:3px;min-width:40%}
+.tl-ft{background:#0a0a0b;color:#cfcfd3;text-align:center;padding:22px 18px 28px}.tl-ft .tl-logo{color:#fff;margin-bottom:10px}.tl-ft p{font-size:12px;margin:4px 0}.tl-demo{opacity:.6}
+body .msg.ok{color:#0f6a39}body .msg.err{color:#b3261e}
+.padwrap{position:relative;background:#fff;border-radius:14px;aspect-ratio:5/2;overflow:hidden;touch-action:none}
+.padwrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.padline{position:absolute;left:8%;right:8%;bottom:24%;height:1px;background:#cfcfd4;pointer-events:none}
+.padhint{position:absolute;left:8%;bottom:28%;color:#a8a8ae;font-size:15px;pointer-events:none}
+
+</style></head><body><div id="app"></div>
+<script>
+/* O.D.T ondertekenpagina — werkt in elke browser, zonder account.
+   Verstuurt de handtekening via Web3Forms naar de O.D.T-mailbox; ODIN leest die mailbox en verwerkt de handtekening automatisch. */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hexEnc = s => Array.from(new TextEncoder().encode(s)).map(b => b.toString(16).padStart(2, '0')).join('');
+const hexDec = h => new TextDecoder().decode(new Uint8Array((h.match(/../g) || []).map(x => parseInt(x, 16))));
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const enc12 = v => B64[(v >> 6) & 63] + B64[v & 63];
+const dec12 = s => B64.indexOf(s[0]) * 64 + B64.indexOf(s[1]);
+function sigEncode(strokes){
+  let step = 1, out;
+  do { out = strokes.filter(s => s.length > 1).map(s => s.filter((_, i) => i % step === 0 || i === s.length - 1).map(([x, y]) => enc12(Math.round(x * 4095)) + enc12(Math.round(y * 4095))).join('')).join('.'); step++; } while(out.length > 1400 && step < 8);
+  return out;
+}
+const sigDecode = str => String(str || '').split('.').map(s => (s.match(/.{4}/g) || []).map(p => [dec12(p.slice(0, 2)) / 4095, dec12(p.slice(2)) / 4095]));
+const sigSvg = (str, cls = '') => `<svg class="sigsvg ${cls}" viewBox="0 0 1000 400" role="img" aria-label="Handtekening"><rect width="1000" height="400" fill="#fff"/>${sigDecode(str).map(s => `<path d="${s.map(([x, y], i) => (i ? 'L' : 'M') + (x * 1000).toFixed(0) + ' ' + (y * 400).toFixed(0)).join('')}" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`;
+const WA_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.2c0-.1-.2-.2-.5-.3z"/></svg>';
+const fmtDT = ts => new Date(ts).toLocaleString('nl-NL', {day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+function verif(sh){ let h = 2166136261; for(const c of `${sh.id}|${sh.signed.ts}|${sh.signed.sig}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const x = (h >>> 0).toString(16).toUpperCase().padStart(8, '0'); return `VC-${x.slice(0, 4)}-${x.slice(4)}`; }
+const $ = id => document.getElementById(id);
+function data(){ const h = location.hash.slice(1).replace(/^teken-/, ''); if(!/^[0-9a-f]+$/i.test(h)) return null; try { return JSON.parse(hexDec(h)); } catch(e) { return null; } }
+const s = data();
+const KEY = s && s.i ? 'odt-signed-' + s.i : '';
+const logo = `<div class="tl-logo"><b>O.D.T</b><i></i><small>OPERATIONAL DATA TECHNOLOGY</small></div>`;
+const bar = `<header class="tl-bar">${logo}<span>Aangetekend</span></header>`;
+const foot = `<footer class="tl-ft">${logo}<p>O.D.T · Operational Data Technology · Logistics, fully in control.</p><p class="tl-demo">Demo-omgeving · fictieve zending</p></footer>`;
+const steps = n => `<ol class="tl-steps">${['Aangemeld', 'Onderweg', 'Bij jou', 'Ontvangen'].map((t, i) => `<li class="${i < n ? 'ok' : i === n ? 'cur' : ''}"><i>${i < n ? '✓' : i + 1}</i><span>${t}</span></li>`).join('')}</ol>`;
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e) { return null; } }
+function store(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch(e) {} }
+function bodyOf(done){
+  return `Ontvangstbevestiging aangetekende brief\n\nZendingnummer: ${s.c}\nAfzender: ${s.f}\nOndertekend door: ${done.name}\nDatum en tijd: ${new Date(done.ts).toLocaleString('nl-NL')}\nVerificatiecode: ${verif({id: s.i, signed: done})}\n\nODIN-SIG:i=${s.i};n=${hexEnc(done.name)};t=${done.ts};s=${done.sig}\n\n— O.D.T · Operational Data Technology`;
+}
+async function send(done){
+  if(!s.k) return false;
+  try{
+    const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({access_key: s.k, subject: `Ontvangstbevestiging ${s.c} · ODIN`, from_name: 'O.D.T Ondertekenpagina', botcheck: '',
+        Zendingnummer: s.c, Afzender: s.f, 'Ondertekend door': done.name, 'Datum en tijd': new Date(done.ts).toLocaleString('nl-NL'), Verificatiecode: verif({id: s.i, signed: done}),
+        Bevestiging: `ODIN-SIG:i=${s.i};n=${hexEnc(done.name)};t=${done.ts};s=${done.sig}`})});
+    const j = await r.json().catch(() => ({}));
+    return r.ok && j.success !== false;
+  }catch(e){ return false; }
+}
+function render(){
+  const el = $('app');
+  if(!s || !s.i){ el.innerHTML = `<div class="tl">${bar}<main class="tl-main"><h1>Deze link is niet (meer) geldig.</h1><p class="tl-sub">Open de link opnieuw vanuit het bericht van O.D.T, of vraag om een nieuwe link.</p></main>${foot}</div>`; return; }
+  const done = load();
+  const rows = [['Afzender', s.f], ['Inhoud', s.t], ['Bezorgadres', s.a], ['Verwachte bezorging', 'Vandaag ' + s.w], ['Bezorger', s.d]];
+  if(done){
+    const body = bodyOf(done), vc = verif({id: s.i, signed: done});
+    const mailto = s.r ? `mailto:${encodeURIComponent(s.r)}?subject=${encodeURIComponent('Ontvangstbevestiging ' + s.c + ' · ODIN')}&body=${encodeURIComponent(body)}` : '';
+    const wa = s.p ? `https://api.whatsapp.com/send?phone=${encodeURIComponent(s.p)}&text=${encodeURIComponent(body)}` : '';
+    el.innerHTML = `<div class="tl">${bar}<main class="tl-main">${steps(4)}
+      <div class="tl-done"><span class="tl-check">✓</span><div><h1>Ontvangst bevestigd</h1><p class="tl-sub">Bedankt, ${esc(done.name.split(' ')[0])}. ${done.sent ? 'Je handtekening is verstuurd naar O.D.T. Je hoeft niets meer te doen.' : 'Je handtekening is opgeslagen, maar nog niet verstuurd.'}</p></div></div>
+      ${done.sent ? '<div class="tl-ok">Verstuurd naar O.D.T</div>' : `<section class="tl-send"><h2>Nog versturen</h2>
+        <button class="tl-btn pri" id="retry">Opnieuw versturen</button>
+        ${wa ? `<a class="tl-btn" target="_blank" rel="noopener" href="${esc(wa)}">${WA_ICON}<span>Verstuur via WhatsApp</span></a>` : ''}
+        ${mailto ? `<a class="tl-btn" href="${esc(mailto)}">Verstuur via e-mail</a>` : ''}
+        <div id="rcMsg"></div></section>`}
+      <section class="tl-card tl-rc"><div class="tl-ch"><span class="tl-badge ok">Ontvangstbewijs</span><b>${esc(s.c)}</b></div>
+        <div class="tl-sig">${sigSvg(done.sig)}<span>${esc(done.name)}</span></div>
+        <dl><div><dt>Ondertekend door</dt><dd>${esc(done.name)}</dd></div><div><dt>Datum en tijd</dt><dd>${esc(fmtDT(done.ts))}</dd></div><div><dt>Afzender</dt><dd>${esc(s.f)}</dd></div><div><dt>Verificatiecode</dt><dd>${esc(vc)}</dd></div></dl></section>
+    </main>${foot}</div>`;
+    $('retry')?.addEventListener('click', async () => { const b = $('retry'); b.disabled = true; b.innerHTML = '<span class="tl-spin"></span><span>Versturen…</span>'; if(await send(done)){ done.sent = true; store(done); render(); } else { b.disabled = false; b.textContent = 'Opnieuw versturen'; $('rcMsg').innerHTML = '<div class="msg err">Versturen lukt nu niet. Controleer je internet, of gebruik WhatsApp of e-mail.</div>'; } });
+    return;
+  }
+  el.innerHTML = `<div class="tl">${bar}<main class="tl-main">${steps(2)}
+    <h1>Er is een aangetekende brief voor je, ${esc(String(s.n || '').split(' ')[0])}</h1>
+    <p class="tl-sub">Bevestig met je handtekening dat je de brief in ontvangst neemt. Dat duurt minder dan een minuut.</p>
+    <section class="tl-card"><div class="tl-ch"><span class="tl-badge">Aangetekende brief</span><b>${esc(s.c)}</b></div><dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
+    <section class="tl-card tl-form">
+      <h2><i>1</i>Je naam</h2>
+      <label class="tl-fld"><span>Naam ondertekenaar</span><input id="sgName" value="${esc(s.n)}" autocomplete="name"></label>
+      <h2><i>2</i>Je handtekening</h2>
+      <div class="padwrap tl-pad"><canvas id="pad" aria-label="Vak voor je handtekening"></canvas><span class="padline"></span><span class="tl-x">✕</span><span class="padhint" id="padHint">Teken hier met je vinger</span></div>
+      <button class="tl-link" id="padClear">Wissen en opnieuw</button>
+      <h2><i>3</i>Bevestigen</h2>
+      <label class="tl-chk"><input type="checkbox" id="sgOk"><span>Ik heb de aangetekende brief <b>${esc(s.c)}</b> in goede staat ontvangen.</span></label>
+      <button class="tl-btn pri" id="sgGo" disabled>Onderteken en verstuur</button><div id="sgMsg"></div>
+    </section>
+    <p class="tl-note">Je handtekening wordt alleen gebruikt als bewijs van ontvangst van deze zending.</p>
+  </main>${foot}</div>`;
+  pad();
+}
+function pad(){
+  const cv = $('pad'), ctx = cv.getContext('2d'), strokes = [];
+  const redraw = () => { const r = cv.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height); ctx.lineWidth = 2.6; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+    for(const st of strokes){ ctx.beginPath(); st.forEach(([x, y], i) => i ? ctx.lineTo(x * r.width, y * r.height) : ctx.moveTo(x * r.width, y * r.height)); ctx.stroke(); } };
+  const size = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); redraw(); };
+  const pt = e => { const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; };
+  let cur = null;
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = [pt(e)]; strokes.push(cur); $('padHint').hidden = true; });
+  cv.addEventListener('pointermove', e => { if(!cur) return; const p = pt(e), l = cur[cur.length - 1], r = cv.getBoundingClientRect(); if(Math.hypot((p[0] - l[0]) * r.width, (p[1] - l[1]) * r.height) > 2){ cur.push(p); redraw(); } });
+  const end = () => { cur = null; check(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  const check = () => { $('sgGo').disabled = !($('sgOk').checked && strokes.some(st => st.length > 3) && $('sgName').value.trim()); };
+  $('sgOk').addEventListener('change', check); $('sgName').addEventListener('input', check);
+  $('padClear').addEventListener('click', () => { strokes.length = 0; $('padHint').hidden = false; redraw(); check(); });
+  $('sgGo').addEventListener('click', async () => {
+    const b = $('sgGo'); b.disabled = true; b.innerHTML = '<span class="tl-spin"></span><span>Versturen…</span>'; $('sgName').disabled = true;
+    const done = {name: $('sgName').value.trim(), ts: Date.now(), sig: sigEncode(strokes)};
+    done.sent = await send(done); store(done); render(); scrollTo(0, 0);
+  });
+  new ResizeObserver(size).observe(cv); size();
+}
+addEventListener('hashchange', render);
+render();
+</script></body></html>
