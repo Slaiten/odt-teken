@@ -85,8 +85,7 @@ function data(){
   if(o && !o.k) o.k = W3KEY;
   return o && o.i && o.c ? o : null;
 }
-const s = data();
-const KEY = s && s.i ? 'odt-signed-' + s.i : '';
+let s = null, KEY = '';
 const logo = `<div class="tl-logo"><b>O.D.T</b><i></i><small>OPERATIONAL DATA TECHNOLOGY</small></div>`;
 const bar = `<header class="tl-bar">${logo}<span>Aangetekend</span></header>`;
 const foot = `<footer class="tl-ft">${logo}<p>O.D.T · Operational Data Technology · Logistics, fully in control.</p><p class="tl-demo">Demo-omgeving · fictieve zending</p></footer>`;
@@ -108,6 +107,7 @@ async function send(done){
   }catch(e){ return false; }
 }
 function render(){
+  s = data(); KEY = s && s.i ? 'odt-signed-' + s.i : '';
   const el = $('app');
   if(!s || !s.i){ el.innerHTML = `<div class="tl">${bar}<main class="tl-main"><h1>Deze link is niet (meer) geldig.</h1><p class="tl-sub">Open de link opnieuw vanuit het bericht van O.D.T, of vraag om een nieuwe link.</p></main>${foot}</div>`; return; }
   const done = load();
@@ -169,6 +169,7 @@ function pad(){
   });
   new ResizeObserver(size).observe(cv); size();
 }
-addEventListener('hashchange', render);
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+addEventListener('pageshow', e => { if(e.persisted) render(); });
 render();
 </script></body></html>
