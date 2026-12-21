@@ -71,7 +71,20 @@ const WA_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentCo
 const fmtDT = ts => new Date(ts).toLocaleString('nl-NL', {day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'});
 function verif(sh){ let h = 2166136261; for(const c of `${sh.id}|${sh.signed.ts}|${sh.signed.sig}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const x = (h >>> 0).toString(16).toUpperCase().padStart(8, '0'); return `VC-${x.slice(0, 4)}-${x.slice(4)}`; }
 const $ = id => document.getElementById(id);
-function data(){ const h = location.hash.slice(1).replace(/^teken-/, ''); if(!/^[0-9a-f]+$/i.test(h)) return null; try { return JSON.parse(hexDec(h)); } catch(e) { return null; } }
+const W3KEY = '9102e364-dcff-40e7-8238-f1a59fd0d35e';
+function data(){
+  const h = decodeURIComponent(location.hash.slice(1)).trim().replace(/^teken-/, '');
+  let o = null;
+  if(h[0] === 'z'){
+    try{
+      const bin = atob(h.slice(1).replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/]/g, ''));
+      const f = new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))).split('~');
+      if(f.length >= 8){ const c = f[1].replace(/^([A-Z]{2})(\d{4})(\d{4})([A-Z]{2})$/, '$1 $2 $3 $4'); o = {i: f[0], c, n: f[2], a: f[3], f: f[4], t: f[5], d: f[6], w: f[7], p: f[8] || ''}; }
+    }catch(e){}
+  } else if(/^[0-9a-f]+$/i.test(h)){ try { o = JSON.parse(hexDec(h)); } catch(e) {} }
+  if(o && !o.k) o.k = W3KEY;
+  return o && o.i && o.c ? o : null;
+}
 const s = data();
 const KEY = s && s.i ? 'odt-signed-' + s.i : '';
 const logo = `<div class="tl-logo"><b>O.D.T</b><i></i><small>OPERATIONAL DATA TECHNOLOGY</small></div>`;
